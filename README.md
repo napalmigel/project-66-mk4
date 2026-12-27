@@ -9,7 +9,7 @@ A single-seat attack helicopter for **Nuclear Option**: chunky hull, four thick 
   <b>Do you like flying her?</b> This mod is free and stays free, with everything in it. If you want to support it, buy me a coffee.
 </p>
 
-**Pre-release.** Made for game version 0.35.4. Multiplayer is **not tested yet**; host and players all need the mod, see [below](#multiplayer).
+**Pre-release, and an unofficial community mod** ([notice](#unofficial-mod)). Made for game version 0.35.4. Multiplayer is **not tested yet**; host and players all need the mod, see [below](#multiplayer).
 
 ## What you get
 
@@ -103,4 +103,8 @@ Found a problem? Open an issue and add your `BepInEx/LogOutput.log`.
 - nikkorap: [Blueprinter](https://github.com/nikkorap/NOBlueprinter-Releases)
 - Shockfront Studios: Nuclear Option
 
-A fan project, not affiliated with Shockfront Studios. Terms of use: [LICENSE.md](LICENSE.md).
+Terms of use: [LICENSE.md](LICENSE.md).
+
+## Unofficial mod
+
+This project is an unofficial community modification and is not affiliated with, sponsored by, or endorsed by Shockfront Studios Pty Ltd. Original Nuclear Option assets, vehicle designs, audio, and code are Copyright Shockfront Studios Pty Ltd 2026. All rights reserved. Nuclear Option, the Nuclear Option logo, Shockfront Studios, the Shockfront Studios logo, and all associated logos, illustrations, images, names, vehicles, aircraft, locations, weapons, characters, and the distinctive likeness thereof, are either ® or ™, and/or © Shockfront Studios Pty Ltd, variably registered around the world. Developed and published by Shockfront Studios Pty Ltd. All other trademarks, logos, and copyrights are property of their respective owners.
