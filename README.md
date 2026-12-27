@@ -4,6 +4,11 @@ A single-seat attack helicopter for **Nuclear Option**: chunky hull, four thick 
 
 ![Project_66 mk.4](media/hero.jpg)
 
+<p align="center">
+  <a href="https://buymeacoffee.com/napalmigel"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" height="60"></a><br>
+  <b>Do you like flying her?</b> This mod is free and stays free, with everything in it. If you want to support it, buy me a coffee.
+</p>
+
 **Pre-release.** Made for game version 0.35.4. Multiplayer is **not tested yet**; host and players all need the mod, see [below](#multiplayer).
 
 ## What you get
