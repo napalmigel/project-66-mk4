@@ -1,8 +1,8 @@
-# Project_66 mk.4
+# KY-66 mk.4 Sawfly
 
-A single-seat attack helicopter for **Nuclear Option**: chunky hull, four thick legs, a pilot under glass, and a gun that swings down from under the tail when you call for it. The younger sister of Project_66 mk.2.
+A single-seat attack helicopter for **Nuclear Option**: chunky hull, four thick legs, a pilot under glass, and a gun that swings down from under the tail when you call for it. The younger sister of KY-66 mk.2 Threadwaist.
 
-![Project_66 mk.4](media/hero.jpg)
+![KY-66 mk.4 Sawfly](media/hero.jpg)
 
 <p align="center">
   <a href="https://buymeacoffee.com/napalmigel"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" height="60"></a><br>
@@ -13,7 +13,7 @@ A single-seat attack helicopter for **Nuclear Option**: chunky hull, four thick 
 
 ## What you get
 
-- **In the game she is called KY-66 mk.4 Sawfly**, short KY-66-4
+- In the game: **KY-66 mk.4 Sawfly**, short KY-66-4. Her files, folders and this address keep her project name, Project_66 mk.4
 - Rank 1, price 31M, crew of one
 - **The sting gun:** an armoured pod under the tail. Choose it as your weapon with the wheels up and more than 6.5 m of air below, and it swings forward under the belly. Choose something else and it folds away. Pick the gun before the flight: 57 mm autocannon with 230 rounds, or a 30 mm rotary cannon with 320. It fires only when you pull the trigger, and it has its price: while the pod hangs out she is slower, less steady and harder to fly. Less so than her sister, because her pod is smaller
 - **The ball under the chin:** a 40 kW laser that burns missiles flying at you, also radar missiles that have lost their lock and still come on, and a small 20 mm gun with 300 rounds that fires at any enemy in reach. Both work by themselves while "engage at will" is on, and the laser goes first. Good help, not a shield: several missiles from close range still get through
@@ -45,7 +45,7 @@ A single-seat attack helicopter for **Nuclear Option**: chunky hull, four thick 
 
 **More weapons:** if you also have [Kuznia Arsenal](https://github.com/HoneyCEP/kuznia-arsenal) by HoneySelect, fifteen of its stores can hang on her pylons. It is optional and not included here.
 
-**Her sister:** [Project_66 mk.2](https://github.com/napalmigel/project-66-mk2) is an old hull without windows, with a bigger gun pod and rank 2. She is a mod of her own; you can have both installed at the same time.
+**Her sister:** [KY-66 mk.2 Threadwaist](https://github.com/napalmigel/project-66-mk2) is an old hull without windows, with a bigger gun pod and rank 2. She is a mod of her own; you can have both installed at the same time.
 
 ## Background
 
