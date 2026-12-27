@@ -1,4 +1,4 @@
-// Helper plugin of Project_66 (mk.2, mk.4, mk.1). It only touches aircraft whose jsonKey is ours, and does twelve things:
+// Helper plugin of Project_66 (mk.2, mk.4, mk.1). It only touches aircraft whose jsonKey is ours, and does thirteen things:
 // 1. the stinger: the abdomen swings out when its gun is the chosen weapon, the wheels are up and there is room under it. It folds back when another weapon is chosen, and before she lands.
 //    The swing itself is the game's own part for folding wings (FoldingWing, stock on a drone); this file only tells it which way.
 //    While it isn't fully out, the gun lies straight and its safety is on. The game's own stowing (Turret.StowForward) can't do that for us:
@@ -19,7 +19,8 @@
 // 11. fair play in multiplayer: this file writes its own version and its two settings behind the game's version, as Blueprinter does with its mods. The game lets nobody join a host whose version reads differently,
 //    so it only works where the host runs it, too, with the same settings. Asked for by the rules of the NOMM list. If the version can't be marked, this file does nothing at all.
 // 12. mk.4: the monitors start up with her maker's text and sign, drawn by this file, instead of the Chicane's.
-// Without this file the aircraft still flies: the abdomen stays folded, the gun looks backwards, and the stinger fires at will.
+// 13. the wings turn on their round roots, 15 degrees up and 5 down: rockets and gun pods go on pointing ahead while the nose hangs down at speed, and at a chosen target within these degrees (as a guest in multiplayer only ahead). The aiming cross follows them. Flight itself doesn't change.
+// Without this file the aircraft still flies: the abdomen stays folded, the gun looks backwards, the wings stand still, and the stinger fires at will.
 // Written against game 0.35.4 and flown there. Not tried in multiplayer.
 using System;
 using System.Collections.Generic;
@@ -30,7 +31,7 @@ using HarmonyLib;
 using UnityEngine;
 
 [BepInDependency("com.nikkorap.blueprinter", BepInDependency.DependencyFlags.SoftDependency)]      // after it: it notes the game's version when it starts, and that must be the plain one
-[BepInPlugin("project66.rules", "Project_66 Rules", "0.1.5")]
+[BepInPlugin("project66.rules", "Project_66 Rules", "0.1.6")]
 public class Project66Rules : BaseUnityPlugin
 {
     public const string KeyMk2 = "Project_66_mk.2";   // jsonKey of Project_66_mk.2
@@ -44,7 +45,8 @@ public class Project66Rules : BaseUnityPlugin
     const float KeepOut = 1.2f;                        // seconds it stays out after another weapon was chosen: stepping through the weapons doesn't make it flap
     const float RollBack = 90f, BendBack = 60f;        // degrees a second, as the turret itself
 
-    class State { public bool Out; public float Chosen = -99f; public Gunner[] Guns; public bool Told, Looked; public Transform RamA, RamB; public Transform Yaw, Pitch, Spin, Barrel; public Turret Laser, Gun; public Gun Small; public float Fed, Sought = -9f, Y, P; public int Tries; public Door[] Doors; }
+    class State { public bool Out; public float Chosen = -99f; public Gunner[] Guns; public bool Told, Looked; public Transform RamA, RamB; public Transform Yaw, Pitch, Spin, Barrel; public Turret Laser, Gun; public Gun Small; public float Fed, Sought = -9f, Y, P; public int Tries; public Door[] Doors; public Wing[] Wings; public float WingAt, WingTo, WingLook = -9f; }
+    class Wing { public Transform T; public Quaternion Rest; public UnitPart Of; }
     class Door { public Transform Leaf; public Quaternion Shut, Wide; public LandingGear Leg; public float Open; }
     class Gunner { public Turret T; public Transform Bend; public bool Stowed; public float Roll, Angle; }     // angles still to be taken back
     static readonly AccessTools.FieldRef<Turret, float> rollOf = AccessTools.FieldRefAccess<Turret, float>("traverseAngle"), bendOf = AccessTools.FieldRefAccess<Turret, float>("elevationAngle");
@@ -72,6 +74,9 @@ public class Project66Rules : BaseUnityPlugin
         Do(h, typeof(Turret), "SetManual", nameof(HandOver), null);
         Do(h, typeof(Turret), "SetTarget", nameof(MayTake), null);
         Do(h, typeof(TacScreen), "Initialize", null, nameof(Screens));
+        Do(h, typeof(HUDBoresightState), "UpdateWeaponDisplay", nameof(Cross), null); Arc(h, typeof(HUDLaserGuidedState));
+        foreach (var n in new[] { "Boresight", "LaserGuided" }) { var t = AccessTools.TypeByName("NuclearOption.PhysicalHUD.PhysicalHUD" + n + "State"); if (t == null) log.LogWarning("the game has changed: no 3D display for " + n); else if (n[0] == 'B') Do(h, t, "UpdateWeaponDisplay", nameof(Cross), null); else Arc(h, t); }
+        Do(h, typeof(Aircraft), "FixedUpdate", null, nameof(EveryStep));
         Do(h, typeof(HardpointSet), "SpawnMounts", null, nameof(CowlOn));
         Do(h, typeof(HardpointSet), "RemoveMounts", null, nameof(CowlOff));
         // packs come in at different moments: look again whenever a scene is loaded, always before anybody can choose weapons
@@ -227,6 +232,75 @@ public class Project66Rules : BaseUnityPlugin
             if (d.Leaf == null) continue; bool open = moving && d.Leg != null && !(a.gearState == LandingGear.GearState.Retracting && folded(d.Leg) >= .99f); float to = Mathf.MoveTowards(d.Open, open ? 1f : 0f, (open ? 2f : 1f) * dt);
             if (to == d.Open) continue; d.Open = to; d.Leaf.localRotation = Quaternion.Slerp(d.Shut, d.Wide, to * to * (3f - 2f * to));
         }
+    }
+
+    // ---- the wings turn on their round roots by a few degrees: rockets and gun pods go on pointing where she flies while the nose hangs down at speed, and at a chosen target as far as these degrees reach.
+    // The flight path is known on every computer, so everywhere they stand the same way. A chosen target is not: when a pilot steps through the weapons, the host is not told which target goes with the new one, and a rocket starts the way the HOST has the wing.
+    // So the wings follow a target only where pilot and host are one computer: alone, as host, and for computer pilots. Everybody else has the flight path. (Review of pull request 25)
+    public static float WingUp = 15f, WingDown = 5f;               // degrees. At full speed the nose hangs 14 (calc, aircraft/flight/ENVELOPE.md). Not const, so that the test pilot can hold them still
+    const float WingRate = 20f; static float warnedWings = -99f;   // degrees a second
+    static void EveryStep(Aircraft __instance) { if (Ours(__instance) && !__instance.disabled) Wings(__instance, states.GetOrCreateValue(__instance), Time.fixedDeltaTime); }
+    static void Wings(Aircraft a, State s, float dt)
+    {
+        if (s.Wings == null) s.Wings = a.partLookup.Where(p => p != null).SelectMany(p => p.GetComponentsInChildren<Transform>(true)).Distinct().Where(t => t.name.StartsWith("p66_wing")).Select(t => new Wing { T = t, Rest = t.localRotation, Of = t.GetComponentInParent<UnitPart>() }).ToArray();
+        if (s.Wings.Length == 0) return;
+        if (Time.timeSinceLevelLoad - s.WingLook > .1f || Time.timeSinceLevelLoad < s.WingLook)
+        {
+            s.WingLook = Time.timeSinceLevelLoad;
+            try { s.WingTo = WingWish(a); } catch (Exception e) { s.WingTo = 0f; if (Time.realtimeSinceStartup - warnedWings > 30f) { warnedWings = Time.realtimeSinceStartup; log.LogWarning("wings: " + e); } }      // level for this moment, and another try next time
+        }
+        float to = Mathf.MoveTowards(s.WingAt, s.WingTo, WingRate * dt); if (to == s.WingAt) return; s.WingAt = to;
+        foreach (var w in s.Wings) if (w.T != null && (w.Of == null || !w.Of.IsDetached())) w.T.localRotation = w.Rest * Quaternion.Euler(-to, 0f, 0f);
+    }
+    // degrees nose up against the hull
+    static float WingWish(Aircraft a)
+    {
+        if (a.gearState != LandingGear.GearState.LockedRetracted || a.rb == null) return 0f;
+        var speed = a.rb.linearVelocity; var v = a.transform.InverseTransformDirection(speed); float path = v.z < 15f ? 0f : Mathf.Clamp(Mathf.Atan2(v.y, v.z) * Mathf.Rad2Deg, -WingDown, WingUp) * Mathf.Clamp01((v.z - 15f) / 15f);      // none in the hover, all of it from 30 m/s on
+        var wm = a.weaponManager; var st = wm == null ? null : wm.currentWeaponStation; if (!a.LocalSim || !a.IsServer || st == null || st.Ammo <= 0 || !Straight(st)) return path;
+        Weapon w = null; foreach (var x in st.Weapons) if (Hangs(x) && OnWing(x.transform)) { w = x; break; }
+        var list = wm.GetTargetList(); var u = list != null && list.Count > 0 ? list[0] : null; GlobalPosition at; if (w == null || u == null || u.disabled || a.NetworkHQ == null || !a.NetworkHQ.TryGetKnownPosition(u, out at)) return path;
+        var from = w.transform.GlobalPosition(); float far = FastMath.Distance(at, from); if (far < 50f || far > st.WeaponInfo.targetRequirements.maxRange) return path;
+        var l = a.transform.InverseTransformDirection(at - from); if (l.z <= 0f || Mathf.Abs(l.x) > .36f * l.z) return path;          // more than 20 degrees aside: she isn't aiming at it
+        var goal = at; var tv = u.rb == null || u.speed < 1f ? Vector3.zero : u.rb.linearVelocity; var info = st.WeaponInfo;
+        if (info.muzzleVelocity > 0f) // a gun: the game's own path of such a shot, three times: aim, see by how much it misses, aim that much beside
+            for (int i = 0; i < 3; i++) { Vector3 miss; float t; Kinematics.TrajectorySim(false, info, speed + FastMath.NormalizedDirection(from, goal) * info.muzzleVelocity, from, at, tv, Vector3.zero, Mathf.Lerp(.02f, .1f, far * .0003f), out miss, out t); goal -= miss; }
+        else // a rocket: the game has no path for it. Reckoned as if it had two thirds of its top speed from the start; it brings the speed of the aircraft with it, falls, and drifts with whatever of that speed doesn't lead to the target
+        {
+            var d = FastMath.NormalizedDirection(from, at); float along = Vector3.Dot(speed, d), t = far / Mathf.Max(150f, along + .67f * info.GetMaxSpeed()); goal = at + (tv - (speed - along * d)) * t + Vector3.up * (4.905f * t * t);
+        }
+        l = a.transform.InverseTransformDirection(goal - from); return l.z <= 0f ? path : Mathf.Clamp(Mathf.Atan2(l.y, l.z) * Mathf.Rad2Deg, -WingDown, WingUp);
+    }
+    // guns and rockets that fly where they are pointed (the game's own rockets also follow a laser). No missiles, bombs, jammers, no turrets
+    static bool Straight(WeaponStation st) { var i = st.WeaponInfo; return i != null && !st.HasTurret() && !i.energy && !i.jammer && !i.missile && !i.bomb && !i.glideBomb && !i.cargo && !i.troops && !i.sling && (i.gun || i.boresight || i.laserGuided || i.muzzleVelocity > 0f); }
+    static bool Hangs(Weapon w) => w != null && w.IsAttached();
+    static bool OnWing(Transform t) { for (; t != null; t = t.parent) if (t.name.StartsWith("p66_wing")) return true; return false; }
+    // the aiming cross, flat and 3D: the game notes the weapons' direction once, when they are chosen
+    static void Cross(Aircraft aircraft, WeaponStation ___weaponStation, ref Vector3 ___gunDirectionRelative)
+    {
+        if (!Ours(aircraft) || ___weaponStation == null || ___weaponStation.Weapons == null) return; var d = Vector3.zero; foreach (var w in ___weaponStation.Weapons) if (Hangs(w) && OnWing(w.transform)) d += w.transform.forward;
+        if (d != Vector3.zero) ___gunDirectionRelative = aircraft.transform.InverseTransformDirection(d.normalized);
+    }
+    // the hint "OUT OF ARC" beside the game's laser rockets: it measures from the nose. On ours, with such a weapon on the wings, from where the wings point. Only the hint: the game never kept a shot back for it
+    static void Arc(Harmony h, Type t)
+    {
+        try
+        {
+            var fwd = AccessTools.PropertyGetter(typeof(Transform), nameof(Transform.forward)); int n = 0;
+            foreach (var m in AccessTools.GetDeclaredMethods(t)) if (!m.IsAbstract && PatchProcessor.GetOriginalInstructions(m).Any(c => c.Calls(fwd))) { h.Patch(m, transpiler: new HarmonyMethod(typeof(Project66Rules), nameof(FromWings))); n++; }
+            if (n > 0) log.LogInfo("active: " + t.Name + ", arc from the wings (" + n + ")"); else log.LogWarning("the game has changed: no arc in " + t.Name);
+        }
+        catch (Exception e) { log.LogWarning(t.Name + " arc not active: " + e.Message); }
+    }
+    static IEnumerable<CodeInstruction> FromWings(IEnumerable<CodeInstruction> code)
+    {
+        var fwd = AccessTools.PropertyGetter(typeof(Transform), nameof(Transform.forward));
+        foreach (var c in code) { if (c.Calls(fwd)) { c.opcode = System.Reflection.Emit.OpCodes.Call; c.operand = AccessTools.Method(typeof(Project66Rules), nameof(Ahead)); } yield return c; }
+    }
+    static Vector3 Ahead(Transform t)
+    {
+        Aircraft a; State s; if (!t.TryGetComponent(out a) || !Ours(a) || !states.TryGetValue(a, out s) || s.WingAt == 0f) return t.forward; var st = a.weaponManager == null ? null : a.weaponManager.currentWeaponStation; if (st == null || !Straight(st)) return t.forward;
+        foreach (var w in st.Weapons) if (Hangs(w) && OnWing(w.transform)) return Quaternion.AngleAxis(-s.WingAt, t.right) * t.forward; return t.forward;
     }
 
     // ---- mk.4: which engine cowl. The load itself is an empty object without weight. A new load also means: look for the chin weapons again

@@ -17,6 +17,7 @@ A single-seat attack helicopter for **Nuclear Option**: chunky hull, four thick 
 - Rank 1, price 31M, crew of one
 - **The sting gun:** an armoured pod under the tail. Choose it as your weapon with the wheels up and more than 6.5 m of air below, and it swings forward under the belly. Choose something else and it folds away. Pick the gun before the flight: 57 mm autocannon with 230 rounds, or a 30 mm rotary cannon with 320. It fires only when you pull the trigger, and it has its price: while the pod hangs out she is slower, less steady and harder to fly. Less so than her sister, because her pod is smaller
 - **The ball under the chin:** a 40 kW laser that burns missiles flying at you, also radar missiles that have lost their lock and still come on, and a small 20 mm gun with 300 rounds that fires at any enemy in reach. Both work by themselves while "engage at will" is on, and the laser goes first. Good help, not a shield: several missiles from close range still get through
+- **Wings that turn:** they pitch on their round roots, up to 15 degrees up and 5 down, with everything that hangs on them. At speed a helicopter flies nose down, and rockets on fixed wings hit the ground far too short. Hers stay level, and with a target chosen they aim at it in height. In our test flights at about 260 to 350 km/h, the game's own Lynchpin rockets fired in level flight at a truck came down 15 to 27 m from it; with the wings held still, 540 to 870 m
 - Her own flight model. No tail rotor: air jets at the end of the boom hold the nose. In our test flights 341 km/h level with the pod folded, 297 with it out
 - **Two styles of engine cowl,** chosen in the loadout. They only change her looks
 - A cockpit of her own under a glass canopy: four live screens, damage display, warning lamps, readable switches, and monitors that start up with her maker's sign
@@ -79,6 +80,7 @@ Not tested yet. This is how it is meant to work:
 
 ## Known limits
 
+- In multiplayer the wings aim at a target only for the host. For everybody else they point where the helicopter flies.
 - The laser looks only 8 degrees up from her nose. At full speed the nose is lower than that: slow down or pull up when a missile comes from ahead. It doesn't reach steeply below her either, more than about 55 degrees down.
 - The laser should stay off her own nose at steep angles. That is calculated, nobody has watched it in the game yet: if you see sparks there, tell us.
 - Multiplayer has not been tested.
