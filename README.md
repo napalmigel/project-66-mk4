@@ -13,7 +13,7 @@ A single-seat attack helicopter for **Nuclear Option**: chunky hull, four thick 
 - **The ball under the chin:** a 40 kW laser that burns missiles flying at you, also radar missiles that have lost their lock and still come on, and a small 20 mm gun with 300 rounds that fires at any enemy in reach. Both work by themselves while "engage at will" is on, and the laser goes first. Good help, not a shield: several missiles from close range still get through
 - Her own flight model. No tail rotor: air jets at the end of the boom hold the nose. In our test flights 341 km/h level with the pod folded, 297 with it out
 - **Two styles of engine cowl,** chosen in the loadout. They only change her looks
-- Her own cockpit under a glass canopy: four live screens, damage display, warning lamps
+- A cockpit of her own under a glass canopy: four live screens, damage display, warning lamps, readable switches, and monitors that start up with her maker's sign
 - Seven paint schemes: Old Greys, three in the style of the game, three after real camouflage
 - Four folding legs with doors, 72 flares, a built-in radar jammer, damage and break-up in the style of the game
 
@@ -47,6 +47,8 @@ Project_66 mk.4 was Tashio Heavy Works' answer to slow mk.2 depot rebuilds and c
 
 With laminated glass now made at home, the mk.4 returned to a longer, slimmer nose and a bulged glass canopy while mounting four equal landing legs straight onto the hull. After a decade of coastal patrols in the mk.2, pilots insisted on keeping two features: an air jet at the tail instead of a tail rotor, and the swinging ventral sting gun, scaled down to three quarters of the mk.2 pod's size with lighter weight and fewer rounds. To cope with turbine delivery shortages, Tashio built a common engine deck accepting two different cowls without altering the hull. Crews nicknamed it the **Sawfly**.
 
+**The full story** of both sisters, their yard and the conflict they flew in: [LORE.md](LORE.md).
+
 Her maker, the islands and the conflict are invented. So are the names on the hull.
 
 ## Install
@@ -71,8 +73,8 @@ Not tested yet. This is how it is meant to work:
 
 ## Known limits
 
-- **The cockpit isn't finished.** The window frames are too thick and too dark, and there is a gap in one of them. The next version reworks it.
-- The laser looks only 8 degrees up from her nose. At full speed the nose is lower than that: slow down or pull up when a missile comes from ahead.
+- The laser looks only 8 degrees up from her nose. At full speed the nose is lower than that: slow down or pull up when a missile comes from ahead. It doesn't reach steeply below her either, more than about 55 degrees down.
+- The laser should stay off her own nose at steep angles. That is calculated, nobody has watched it in the game yet: if you see sparks there, tell us.
 - Multiplayer has not been tested.
 - Ship hangars offer her, but nobody has started from a ship yet. The same goes for computer pilots flying her.
 - No simpler model for the distance yet: many of them at once will cost frames.

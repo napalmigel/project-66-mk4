@@ -1,4 +1,4 @@
-// Helper plugin of Project_66 (mk.2, mk.4, mk.1). It only touches aircraft whose jsonKey is ours, and does eleven things:
+// Helper plugin of Project_66 (mk.2, mk.4, mk.1). It only touches aircraft whose jsonKey is ours, and does twelve things:
 // 1. the stinger: the abdomen swings out when its gun is the chosen weapon, the wheels are up and there is room under it. It folds back when another weapon is chosen, and before she lands.
 //    The swing itself is the game's own part for folding wings (FoldingWing, stock on a drone); this file only tells it which way.
 //    While it isn't fully out, the gun lies straight and its safety is on. The game's own stowing (Turret.StowForward) can't do that for us:
@@ -17,7 +17,8 @@
 //    the stinger never by itself; the laser only at missiles that fly at her. The 20 mm goes on firing at will. AI pilots leave the shooting to their turrets, so with them nothing changes.
 // 10. the pod in the wind: while it hangs out she is slower, less steady and harder to fly, mk.4 with her smaller pod less so. Folded, nothing changes.
 // 11. fair play in multiplayer: this file writes its own version and its two settings behind the game's version, as Blueprinter does with its mods. The game lets nobody join a host whose version reads differently,
-//    so it only works where the host runs it, too, with the same settings. Asked for by the rules of the NOMM list.
+//    so it only works where the host runs it, too, with the same settings. Asked for by the rules of the NOMM list. If the version can't be marked, this file does nothing at all.
+// 12. mk.4: the monitors start up with her maker's text and sign, drawn by this file, instead of the Chicane's.
 // Without this file the aircraft still flies: the abdomen stays folded, the gun looks backwards, and the stinger fires at will.
 // Written against game 0.35.4 and flown there. Not tried in multiplayer.
 using System;
@@ -29,7 +30,7 @@ using HarmonyLib;
 using UnityEngine;
 
 [BepInDependency("com.nikkorap.blueprinter", BepInDependency.DependencyFlags.SoftDependency)]      // after it: it notes the game's version when it starts, and that must be the plain one
-[BepInPlugin("project66.rules", "Project_66 Rules", "0.1.3")]
+[BepInPlugin("project66.rules", "Project_66 Rules", "0.1.4")]
 public class Project66Rules : BaseUnityPlugin
 {
     public const string KeyMk2 = "Project_66_mk.2";   // jsonKey of Project_66_mk.2
@@ -55,6 +56,13 @@ public class Project66Rules : BaseUnityPlugin
     void Awake()
     {
         log = Logger; var h = new Harmony("project66.rules");
+        guests = Config.Bind("Weapons of other packs", "Enabled", true, "Offer weapons of other installed packs on Project_66. In multiplayer everybody needs the same setting.");
+        helps = Config.Bind("Laser", "LaserHelp", true, "The chin laser is told of every missile that flies at the aircraft, also of those that set off no warning or have lost their lock. Off: it only takes what the game itself shows it. In multiplayer everybody needs the same setting as the host.").Value; offers = guests.Value;
+        // the mark comes first: without it nobody could tell in multiplayer who has this file, so then it does nothing at all. Kept short: with Blueprinter's part and no aircraft the whole text stays under 64 letters, which is all Steam takes from a server.
+        // The two last digits are the settings: laser help, weapons of other packs
+        mark = $"_p66r{Info.Metadata.Version}-{(helps ? 1 : 0)}{(offers ? 1 : 0)}"; string plain = Application.version, now = plain;
+        try { h.Patch(AccessTools.PropertyGetter(typeof(Application), nameof(Application.version)), null, new HarmonyMethod(typeof(Project66Rules), nameof(Version))); now = Application.version; if (now == plain) throw new Exception("it still reads " + plain); log.LogInfo("active: the game's version now reads " + now); }          // not "contains the mark": Blueprinter turns a text of more than 100 letters into a short number, ours included
+        catch (Exception e) { log.LogError("the game's version could not be marked, so this plugin stays off: " + e.Message); helps = offers = false; try { h.UnpatchSelf(); } catch (Exception q) { log.LogError(q.Message); } return; }
         Do(h, typeof(FoldingWing), "FixedUpdate", nameof(Swing), null);
         Do(h, typeof(Aircraft), "SetComplexPhysics", null, nameof(Balance));
         Do(h, typeof(Hardpoint), "SpawnMount", nameof(Calibre), null);
@@ -66,9 +74,6 @@ public class Project66Rules : BaseUnityPlugin
         Do(h, typeof(TacScreen), "Initialize", null, nameof(Screens));
         Do(h, typeof(HardpointSet), "SpawnMounts", null, nameof(CowlOn));
         Do(h, typeof(HardpointSet), "RemoveMounts", null, nameof(CowlOff));
-        guests = Config.Bind("Weapons of other packs", "Enabled", true, "Offer weapons of other installed packs on Project_66. In multiplayer everybody needs the same setting.");
-        helps = Config.Bind("Laser", "LaserHelp", true, "The chin laser is told of every missile that flies at the aircraft, also of those that set off no warning or have lost their lock. Off: it only takes what the game itself shows it. In multiplayer everybody needs the same setting as the host.").Value; offers = guests.Value;
-        mark = $"_project66.rules-v{Info.Metadata.Version}-laser{(helps ? 1 : 0)}-guests{(offers ? 1 : 0)}"; try { h.Patch(AccessTools.PropertyGetter(typeof(Application), nameof(Application.version)), null, new HarmonyMethod(typeof(Project66Rules), nameof(Version))); log.LogInfo("active: the game's version now reads " + Application.version); } catch (Exception e) { log.LogWarning("the version could not be marked, so the extra help for the laser and the weapons of other packs stay off: " + e.Message); helps = offers = false; }
         // packs come in at different moments: look again whenever a scene is loaded, always before anybody can choose weapons
         UnityEngine.SceneManagement.SceneManager.sceneLoaded += (s, m) => { try { if (offers) Offer(); } catch (Exception e) { log.LogWarning("weapons of other packs: " + e.Message); } };
     }
@@ -124,7 +129,7 @@ public class Project66Rules : BaseUnityPlugin
         "Left Wingtip=KZ_AA73_x1",
         "Right Wingtip=KZ_AA73_x1",
     };
-    // mk.4: the same wing and the same room, but rank 1 and a lower weight limit. Heavy ones (480 to 540 kg) only inside, so that no choice is more than 19 kg over the limit and one left alone tips her less.
+    // mk.4: the same wing and the same room, but rank 1 and a lower weight limit. Heavy ones (480 to 540 kg) only inside, so that no choice of theirs is more than 19 kg over the limit and one left alone tips her less (with jammer pods on both wingtips it can be 239 kg: she still flies, only heavier).
     // Not for her: the AS-35 (80 km anti-ship missile, nothing like it on the Chicane, 640 kg). Reckoned in aircraft/weapons/PLAN.md
     static readonly string[] Fits4 =
     {
@@ -244,6 +249,7 @@ public class Project66Rules : BaseUnityPlugin
     // ---- the screen that shows which weapon hangs where: her own front view instead of the Chicane's, and our names for the pylons
     static void Screens(TacScreen __instance, Aircraft aircraft)
     {
+        try { StartUp(__instance, aircraft); } catch (Exception e) { log.LogWarning("start-up of the monitors: " + e.Message); }
         try
         {
             if (!Ours(aircraft)) return; Transform own = null; foreach (var p in aircraft.partLookup) if (p != null) foreach (var t in p.GetComponentsInChildren<Transform>(true)) if (t.name == "p66_front") own = t; if (own == null) return;
@@ -251,6 +257,75 @@ public class Project66Rules : BaseUnityPlugin
             foreach (var t in __instance.GetComponentsInChildren<TMPro.TextMeshProUGUI>(true)) switch (t.text) { case "R.BAY": t.text = "R.INNER"; break; case "L.BAY": t.text = "L.INNER"; break; case "R.PYLON": t.text = "R.OUTER"; break; case "L.PYLON": t.text = "L.OUTER"; break; }
         }
         catch (Exception e) { log.LogWarning("front view: " + e.Message); }
+    }
+
+    // ---- the monitors' start-up. The game writes lines on the main screen while it plays a short film; both belong to the operating system of the stock helicopters. Hers comes from the yard that built her.
+    // The game makes the screens, then calls Initialize, and reads the text only a moment later: so it can be exchanged here. Its words in braces are filled in by the game, every OK is coloured by it; the sounds stay
+    const string Title = "TASHIO DECK SYSTEM 5.1 / HULL 04-066 / <b>{platform_name}</b>";
+    static readonly object[][] Lines = { // at once (0) or line by line (1), its share of the time, the text
+        new object[] { 0, 1f, "> TASHIO HEAVY WORKS, SHED 4\n{new_line}" },
+        new object[] { 1, 2f, "  GEARBOX AND ROTOR    OK\n  TAIL JET FAN         OK\n  WEAPON STATIONS      {hardpoint_status}\n  CHIN LASER AND GUN   OK\n  JAMMER               {jammer_status}\n  LASER DESIGNATOR     {designator_status}" },
+        new object[] { 0, 2f, "{hud_start}\n> Sting gun folded, safe on\n{new_line}" },
+        new object[] { 1, 1f, "  Crew card <b>{player_name}</b> read\n  Joining the <b>{faction}</b> net\n  DATA LINK            OK" },
+        new object[] { 0, 2f, "\n> Charts and tides\n{new_line}" },
+        new object[] { 1, 1f, "  Unrolling {map_name}.CHART\n  Soundings compared\n  NAVIGATION           OK" },
+        new object[] { 0, 3f, "\n> <b>Good tide, {player_name}.</b>" } };
+    static BootSequence hers;      // one for all her starts
+    static void StartUp(TacScreen screen, Aircraft a)
+    {
+        if (!Ours(a) || !Mk4(a)) return;
+        foreach (var b in screen.GetComponentsInChildren<BootHandler>(true))
+        {
+            var text = AccessTools.FieldRefAccess<BootHandler, BootSequence>("bootSequence"); var old = text(b); if (old == null) continue; if (hers == null) hers = ScriptableObject.CreateInstance<BootSequence>(); var own = hers; own.name = "p66_start"; own.bootTitleText = Title; own.bootSequenceAudio = old.bootSequenceAudio; own.bootEndAudio = old.bootEndAudio; own.screenAnimationType = old.screenAnimationType;
+            own.sequence = Lines.Select(l => new BootSequence.BootSequenceElement { type = (BootSequence.BootSequenceElementType)(int)l[0], duration = (float)l[1], text = (string)l[2] }).ToList(); text(b) = own;
+            var film = AccessTools.FieldRefAccess<BootHandler, UnityEngine.UI.RawImage>("bootVideoImage")(b); if (film != null && film.GetComponent<Sign>() == null) film.gameObject.AddComponent<Sign>().On = film;
+        }
+    }
+    // Tashio's sign, drawn stroke by stroke in the place of the film: a wide hollow chevron pointing down over two short bars, the name beneath. The film itself goes on unseen, the game waits for its end
+    public class Sign : MonoBehaviour
+    {
+        const int N = 256; const float Takes = 3.4f; static float[] due; static float[] ink; public UnityEngine.UI.RawImage On; Texture2D pic; Color32[] dots; float since, last;
+        static void Stroke(float x0, float y0, float x1, float y1, float half, float from, float takes)
+        {
+            float dx = x1 - x0, dy = y1 - y0, q = dx * dx + dy * dy; int a = Mathf.Max(0, (int)((Mathf.Min(x0, x1) - half) * N) - 2), b = Mathf.Min(N - 1, (int)((Mathf.Max(x0, x1) + half) * N) + 2), c = Mathf.Max(0, (int)((Mathf.Min(y0, y1) - half) * N) - 2), d = Mathf.Min(N - 1, (int)((Mathf.Max(y0, y1) + half) * N) + 2);
+            for (int j = c; j <= d; j++) for (int i = a; i <= b; i++)
+            {
+                float x = (i + .5f) / N, y = (j + .5f) / N, t = Mathf.Clamp01(((x - x0) * dx + (y - y0) * dy) / q), ex = x - x0 - t * dx, ey = y - y0 - t * dy, k = Mathf.Clamp01((half - Mathf.Sqrt(ex * ex + ey * ey)) * N + .5f); int at = j * N + i;
+                if (k > 0f) { ink[at] = Mathf.Max(ink[at], k); due[at] = Mathf.Min(due[at], from + t * takes); }
+            }
+        }
+        static void Letter(string way, float x, float from) // way: corners on a grid of 0..2 by 0..2, a blank lifts the pen
+        {
+            const float W = .043f, H = .062f, Y = .025f; foreach (var line in way.Split(' ')) for (int i = 0; i + 3 < line.Length; i += 2) Stroke(x + (line[i] - '0') * W, Y + (line[i + 1] - '0') * H, x + (line[i + 2] - '0') * W, Y + (line[i + 3] - '0') * H, .0125f, from, .06f);
+        }
+        static void Prepare()
+        {
+            due = new float[N * N]; ink = new float[N * N]; for (int i = 0; i < due.Length; i++) due[i] = 9f; const float h = .021f;
+            foreach (int s in new[] { -1, 1 })
+            {
+                Stroke(.5f + s * .44f, .96f, .5f, .68f, h, 0f, .24f); Stroke(.5f + s * .44f, .80f, .5f, .52f, h, .07f, .24f); Stroke(.5f + s * .44f, .96f, .5f + s * .44f, .80f, h, 0f, .07f);      // both arms run from their tips to the point
+                Stroke(.5f, .425f, .5f + s * .16f, .425f, .026f, .34f, .08f); Stroke(.5f, .325f, .5f + s * .16f, .325f, .026f, .41f, .08f);
+            }
+            float t = .52f; float[] at = { .200f, .318f, .436f, .554f, .628f, .722f }; int n = 0; foreach (var w in new[] { "0222 1210", "001220 0121", "220201212000", "0002 2022 0121", "1012", "0002222000" }) { Letter(w, at[n++], t); t += .06f; }
+        }
+        void OnEnable()
+        {
+            if (due == null) Prepare(); if (On == null) On = GetComponent<UnityEngine.UI.RawImage>(); if (pic == null) { pic = new Texture2D(N, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "p66_sign" }; dots = new Color32[N * N]; }
+            since = Time.time; last = -1f; On.texture = pic; var r = On.rectTransform.rect; float w = r.height > 1f ? r.width / r.height : 1.7f; const float air = 1.35f; float across = w > 1.6f ? .77f : .5f; On.uvRect = new Rect(.5f - w * air * across, .5f - air / 2f, w * air, air); Draw(0f);      // square, with some air round it, to the right of the text; on a narrow screen in the middle
+            var g = GetComponent<CanvasGroup>(); if (g != null) g.alpha = .75f;      // the game shows its film at .08, as a watermark behind the text
+        }
+        void Update() { if (Time.time - last < .033f) return; last = Time.time; Draw((Time.time - since) / Takes); }
+        void Draw(float t)
+        {
+            float beam = Mathf.Repeat(t * .9f, 1.3f); for (int j = 0; j < N; j++)
+            {
+                float line = (j & 3) == 0 ? .72f : 1f, near = Mathf.Abs((float)j / N - (1.15f - beam)); if (t > .95f && near < .05f) line *= 1.25f - 5f * near;      // the picture tube: fine lines, and a brighter one that wanders down
+                for (int i = 0; i < N; i++) { int at = j * N + i; float age = t - due[at]; byte a = 0; if (age >= 0f && ink[at] > 0f) a = (byte)(255f * Mathf.Clamp01(ink[at] * line * (.74f + .5f * Mathf.Exp(-age * 14f)))); dots[at] = new Color32(255, 255, 255, a); }
+            }
+            for (int i = 0; i < N; i++) dots[i].a = dots[(N - 1) * N + i].a = dots[i * N].a = dots[i * N + N - 1].a = 0;      // the edge is repeated beside the picture, so it stays empty
+            pic.SetPixels32(dots); pic.Apply(false);
+        }
+        void OnDestroy() { if (pic != null) Destroy(pic); }
     }
 
     // ---- who may shoot without the trigger
@@ -270,19 +345,32 @@ public class Project66Rules : BaseUnityPlugin
     static readonly AccessTools.FieldRef<Turret, FiringCone[]> fields = AccessTools.FieldRefAccess<Turret, FiringCone[]>("firingCones");
     static readonly AccessTools.FieldRef<Turret, bool> strict = AccessTools.FieldRefAccess<Turret, bool>("onlyDefensive");
     static bool choosing;
-    static bool MayChoose(Turret __instance, out bool __state)
+    // __state: 1 the turret's own rule is off for this call, 2 the game's choice really runs
+    static bool MayChoose(Turret __instance, out int __state)
     {
-        bool stinger; __state = false; if (!Bound(__instance, out stinger)) return true; var l = seen(__instance);
-        if (byHand(__instance)) { l.Clear(); return false; } if (stinger) { l.Clear(); return true; } if (!helps) return true;
-        l.Clear(); var a = (Aircraft)__instance.GetAttachedUnit(); if (a.disabled || a.NetworkHQ == null) return true; var from = __instance.transform.position;
+        bool stinger; __state = 0; if (!Bound(__instance, out stinger)) return true; var l = seen(__instance); var a = (Aircraft)__instance.GetAttachedUnit();
+        // not in the pilot's hand, not shot off, and in multiplayer only on the pilot's own computer, which tells the others: else server and pilot would undo each other's choice
+        if (byHand(__instance) || !a.LocalSim || Dead(__instance)) { l.Clear(); return false; }
+        __state = 2; if (stinger) { l.Clear(); return true; } if (!helps) return true;
+        l.Clear(); if (a.disabled || a.NetworkHQ == null) return true; var from = __instance.transform.position;
         foreach (var u in UnitRegistry.allUnits)
         {
             var m = u as Missile; if (m == null || !AtHer(a, m) || !FiringConeChecker.VectorWithinFiringCones(fields(__instance), m.transform.position - from, out _) || !m.LineOfSight(from, 1000f)) continue;
             Track(a, m); l.Add(m);
         }
-        if (strict(__instance)) { __state = choosing = true; strict(__instance) = false; } return true;
+        if (strict(__instance)) { __state = 3; choosing = true; strict(__instance) = false; } return true;
     }
-    static void Chosen_(Turret __instance, bool __state) { if (__state) { choosing = false; strict(__instance) = true; } }      // a finalizer: also after an error
+    static void Chosen_(Turret __instance, int __state, Exception __exception) // a finalizer: also after an error, and also when the game's choice was skipped
+    {
+        if ((__state & 1) != 0) { choosing = false; strict(__instance) = true; }
+        if ((__state & 2) != 0 && __exception == null && !__instance.GetAttachedUnit().disabled) counted.GetOrCreateValue(__instance).On = aimOf(__instance);      // the game has just counted this turret among the attackers of its target
+    }
+    class Count { public Unit On; }
+    static readonly ConditionalWeakTable<Turret, Count> counted = new ConditionalWeakTable<Turret, Count>();
+    static readonly AccessTools.FieldRef<Turret, bool> gone = AccessTools.FieldRefAccess<Turret, bool>("disabled");
+    // shot off? The game's own mark only knows parts a turret was built with. Ours under the chin hangs on a weapon place of the nose and never hears of it: its weapon does
+    static bool Dead(Turret t) { if (gone(t)) return true; var st = t.GetWeaponStations(); var w = st == null || st.Length == 0 || st[0] == null || st[0].Weapons == null ? null : st[0].Weapons.FirstOrDefault(); return w != null && !w.IsAttached(); }
+    static readonly System.Reflection.MethodInfo lost = AccessTools.Method(typeof(Turret), "Turret_OnTargetDisabled");
     static void Worth(Missile __instance, ref float __result) { if (choosing && __instance.targetID.NotValid) __result = 3f; }      // as much as the game adds for one that has her as its target
     static void Same(ref float __result) { if (choosing) __result = 1f; }      // the game asks this only about missiles without her as their target: a laser needs no head start. So both kinds count the same, and the nearer one wins
     static void Track(Aircraft a, Missile m) { if (a.NetworkHQ.GetTrackingData(m.persistentID) != null) return; if (a.IsServer) a.NetworkHQ.RpcUpdateTrackingInfo(m.persistentID); else a.NetworkHQ.CmdUpdateTrackingInfo(m.persistentID); }
@@ -298,7 +386,14 @@ public class Project66Rules : BaseUnityPlugin
     }
 
     // a turret that leaves the pilot's hand would keep the pilot's target and go on firing at it by itself: these two forget it
-    static void HandOver(Turret __instance, bool enabled) { bool stinger; if (!enabled && byHand(__instance) && Bound(__instance, out stinger)) aimOf(__instance) = null; }
+    static void HandOver(Turret __instance, bool enabled)
+    {
+        bool stinger; if (enabled || !byHand(__instance) || !Bound(__instance, out stinger)) return; aimOf(__instance) = null;
+        // a target the turret had chosen itself before it was taken in hand still counts it among its attackers: take that back, as the game does when it chooses anew
+        Count c; TrackingInfo i; var hq = __instance.GetAttachedUnit().NetworkHQ; if (!counted.TryGetValue(__instance, out c) || (object)c.On == null) return;
+        if (hq != null && hq.trackingDatabase.TryGetValue(c.On.persistentID, out i) && i.attackers > 0) i.attackers--;
+        c.On.onDisableUnit -= (Action<Unit>)Delegate.CreateDelegate(typeof(Action<Unit>), __instance, lost); c.On = null;
+    }
 
     // in multiplayer a target takes the way over the server, a change of weapon doesn't: so a target may arrive for a turret that has left the hand meanwhile. The stinger then takes none, the laser only a missile.
     // Asks for the chosen weapon and not for `manual`: on other computers the game may not have set that yet
@@ -324,7 +419,7 @@ public class Project66Rules : BaseUnityPlugin
         }
         if (s.Yaw == null || s.Pitch == null) return;
         // the laser is told of every missile that has her as its target and is in sight. Its own turret then chooses
-        if (s.Laser != null && (a.IsServer || GameManager.IsLocalAircraft(a)) && Time.timeSinceLevelLoad - s.Fed > .25f)
+        if (s.Laser != null && a.LocalSim && !Dead(s.Laser) && Time.timeSinceLevelLoad - s.Fed > .25f)
         {
             s.Fed = Time.timeSinceLevelLoad; int n = 0;
             if (a.Player != null) { if (helps && !byHand(s.Laser)) choose.Invoke(s.Laser, look); }      // MayChoose makes the list
