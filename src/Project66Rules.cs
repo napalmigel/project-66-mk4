@@ -30,7 +30,7 @@ using HarmonyLib;
 using UnityEngine;
 
 [BepInDependency("com.nikkorap.blueprinter", BepInDependency.DependencyFlags.SoftDependency)]      // after it: it notes the game's version when it starts, and that must be the plain one
-[BepInPlugin("project66.rules", "Project_66 Rules", "0.1.4")]
+[BepInPlugin("project66.rules", "Project_66 Rules", "0.1.5")]
 public class Project66Rules : BaseUnityPlugin
 {
     public const string KeyMk2 = "Project_66_mk.2";   // jsonKey of Project_66_mk.2
@@ -261,7 +261,7 @@ public class Project66Rules : BaseUnityPlugin
 
     // ---- the monitors' start-up. The game writes lines on the main screen while it plays a short film; both belong to the operating system of the stock helicopters. Hers comes from the yard that built her.
     // The game makes the screens, then calls Initialize, and reads the text only a moment later: so it can be exchanged here. Its words in braces are filled in by the game, every OK is coloured by it; the sounds stay
-    const string Title = "TASHIO DECK SYSTEM 5.1 / HULL 04-066 / <b>{platform_name}</b>";
+    const string Title = "TASHIO DECK 5.1 / HULL 04-066 / <b>{platform_name}</b>";      // 55 letters fit on the line, the name counted: with KY_66_MK.4_SAWFLY it is 49
     static readonly object[][] Lines = { // at once (0) or line by line (1), its share of the time, the text
         new object[] { 0, 1f, "> TASHIO HEAVY WORKS, SHED 4\n{new_line}" },
         new object[] { 1, 2f, "  GEARBOX AND ROTOR    OK\n  TAIL JET FAN         OK\n  WEAPON STATIONS      {hardpoint_status}\n  CHIN LASER AND GUN   OK\n  JAMMER               {jammer_status}\n  LASER DESIGNATOR     {designator_status}" },

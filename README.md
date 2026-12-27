@@ -13,6 +13,7 @@ A single-seat attack helicopter for **Nuclear Option**: chunky hull, four thick 
 
 ## What you get
 
+- **In the game she is called KY-66 mk.4 Sawfly**, short KY-66-4
 - Rank 1, price 31M, crew of one
 - **The sting gun:** an armoured pod under the tail. Choose it as your weapon with the wheels up and more than 6.5 m of air below, and it swings forward under the belly. Choose something else and it folds away. Pick the gun before the flight: 57 mm autocannon with 230 rounds, or a 30 mm rotary cannon with 320. It fires only when you pull the trigger, and it has its price: while the pod hangs out she is slower, less steady and harder to fly. Less so than her sister, because her pod is smaller
 - **The ball under the chin:** a 40 kW laser that burns missiles flying at you, also radar missiles that have lost their lock and still come on, and a small 20 mm gun with 300 rounds that fires at any enemy in reach. Both work by themselves while "engage at will" is on, and the laser goes first. Good help, not a shield: several missiles from close range still get through
@@ -50,7 +51,7 @@ A single-seat attack helicopter for **Nuclear Option**: chunky hull, four thick 
 
 Project_66 mk.4 was Tashio Heavy Works' answer to slow mk.2 depot rebuilds and cockpit fatigue on six-hour maritime patrols once the conversion pool of 1990s hulls ran out. After an uncrewed datalink mk.3 crashed into harbour mud during 2045 crane-jamming trials and retired that mark number, Tashio used its new hull jigs in 2051 to build a chunkier single-seat gunship from scratch.
 
-With laminated glass now made at home, the mk.4 returned to a longer, slimmer nose and a bulged glass canopy while mounting four equal landing legs straight onto the hull. After a decade of coastal patrols in the mk.2, pilots insisted on keeping two features: an air jet at the tail instead of a tail rotor, and the swinging ventral sting gun, scaled down to three quarters of the mk.2 pod's size with lighter weight and fewer rounds. To cope with turbine delivery shortages, Tashio built a common engine deck accepting two different cowls without altering the hull. Crews nicknamed it the **Sawfly**.
+With laminated glass now made at home, the mk.4 returned to a longer, slimmer nose and a bulged glass canopy while mounting four equal landing legs straight onto the hull. After a decade of coastal patrols in the mk.2, pilots insisted on keeping two features: an air jet at the tail instead of a tail rotor, and the swinging ventral sting gun, scaled down to three quarters of the mk.2 pod's size with lighter weight and fewer rounds. To cope with turbine delivery shortages, Tashio built a common engine deck accepting two different cowls without altering the hull. Crews nicknamed it the **Sawfly**. In service it is the `KY-66 mk.4`. Pilots call it a **Dihbird**, like its sister: smaller pod, same reason.
 
 **The full story** of both sisters, their yard and the conflict they flew in: [LORE.md](LORE.md).
 
@@ -97,6 +98,7 @@ Found a problem? Open an issue and add your `BepInEx/LogOutput.log`.
 ## Credits
 
 - Napalmigel: idea, design direction, testing
+- GryphusOne (`to_hell_and_back_`): her new name
 - HoneySelect: the modding kit and know-how this was built with, and [Kuznia Arsenal](https://github.com/HoneyCEP/kuznia-arsenal)
 - nikkorap: [Blueprinter](https://github.com/nikkorap/NOBlueprinter-Releases)
 - Shockfront Studios: Nuclear Option

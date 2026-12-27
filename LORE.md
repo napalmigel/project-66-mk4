@@ -8,7 +8,7 @@ Tashio Heavy Works (Tashio) opened in 1968 at Port Tashio, in the Pacific Asian 
 
 Every order in Tashio's 1978 ledger took a two-digit docket. After sixty-five marine and gearbox jobs, a local group failed in 1994 while building a coastal gunship. Chief engineer Toshio Kanehara bought its jigs and opened Project 66.
 
-Fleet life-extension funding bypassed a new tender, so no formal service code followed. Clerks stamped `66` on the racks, and the name stuck. Serials list project, mark, and build number: the seventeenth mark 2 wears `66`, `02-17`, `66-0217`, and `217`; the eighth mark 4 wears `66` and `408`. English stencils and `JP-8 / F-34` fuel marks matched joint supply ships.
+Fleet life-extension funding bypassed a new tender, so for decades no formal service code followed. Clerks stamped `66` on the racks, and the name stuck. The navy's type register caught up in 2040, when the mark 2 entered service: `KY-66`, `K` for Kanehara, `Y` for yard-built, then the docket. Yard papers still say `Project_66_mk.2`; flight lines and radio logs say `KY-66 mk.2 Threadwaist` and, later, `KY-66 mk.4 Sawfly`. Serials list project, mark, and build number: the seventeenth mark 2 wears `66`, `02-17`, `66-0217`, and `217`; the eighth mark 4 wears `66` and `408`. English stencils and `JP-8 / F-34` fuel marks matched joint supply ships.
 
 `Project_66_mk.1` flew in 1996 and entered service in 1999: one seat, glass canopy, open four-blade anticlockwise rotor, chin gun, and tail rotor. Thirty-eight were built through 2006, none exported. Twelve were lost by 2034. Of twenty-six left, twenty-two became mk.2s, one fed a 2037 test rig, two were stripped for spares in 2041, and one shrink-wrapped hull stayed stored.
 
@@ -31,6 +31,8 @@ Tashio blanked off the jaw gun ring and hung an armoured pod on an aft hinge, ba
 Tail rotors hit cranes and added aft weight above the pod. Tashio spliced on a hollow boom with an internal yaw fan venting through side slots, leaving the empty spine tunnel and a blank tail-gearbox plate.
 
 The mk.2 flew in 2038 and entered service in 2040. In 2042 Tashio bolted a newer chin turret below the nose with an automatic 40 kW laser and 20 mm gun (300 rounds). The laser burns incoming missiles in turn on a thinly armoured 345 km/h hull, though close salvos still get through. `66-0217` left Shed 4 in 2044.
+
+On paper it was the Threadwaist. Pilots called it the **Dihbird**, and the mark 4 after it. No report gives the reason. Folded, the pod passes for luggage. On a low pass it drops from under the tail, swings forward beneath the belly and points at whatever annoyed the pilot, and tower crews stopped asking. In 2041 Coastal Command ordered the word off open radio. By all accounts nobody had used it as often as in the week after.
 
 ## Why There Is No Mark 3
 

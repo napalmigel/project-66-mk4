@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1 (pre-release)
+
+- **She has a new name in the game: KY-66 mk.4 Sawfly**, short KY-66-4. Only the name you read has changed: your loadouts, missions and skins stay hers.
+- A new description, and the full story now tells what pilots really call her.
+- The maker's name on her headrest is spelt right: TASHIO.
+- In multiplayer everybody needs this version, as before.
+
 ## 0.2.0 (pre-release)
 
 - **A cockpit of her own:** panel, consoles, seat with harness, breakers, cables and readable labels, with the game's own stick and throttle. The window frames are lined and lighter inside, and the gaps at their hinges are closed.
