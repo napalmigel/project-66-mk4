@@ -9,7 +9,7 @@ A single-seat attack helicopter for **Nuclear Option**: chunky hull, four thick 
   <b>Do you like flying her?</b> This mod is free and stays free, with everything in it. If you want to support it, buy me a coffee.
 </p>
 
-**Pre-release, and an unofficial community mod** ([notice](#unofficial-mod)). Made for game version 0.35.4. Multiplayer is **not tested yet**; host and players all need the mod, see [below](#multiplayer).
+**This is an unofficial community mod** ([notice](#unofficial-mod)). Made for game version 0.35.4. Multiplayer is **not tested yet**; host and players all need the mod, see [below](#multiplayer).
 
 ## What you get
 
