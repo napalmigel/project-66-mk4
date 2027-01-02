@@ -28,7 +28,7 @@ A single-seat attack helicopter for **Nuclear Option**: chunky hull, four thick 
 
 ![The seven paint schemes](media/paints.jpg)
 
-**Paint your own livery:** the [paint kit](https://github.com/napalmigel/project-66-mk4/releases/download/v0.3.0/mk4_paint_kit.zip) is her paint sheet as a layered picture for Krita, GIMP or any program that opens PNG: every piece named, arrows to the nose, panel lines on a layer of their own, and a short how-to. Not tried by us yet: the last step, making the picture a livery in the game makers' Unity project.
+**Paint your own livery:** the [paint kit](https://github.com/napalmigel/project-66-mk4/releases/download/v0.3.1/mk4_paint_kit.zip) is her paint sheet as a layered picture for Krita, GIMP or any program that opens PNG: every piece named, arrows to the nose, panel lines on a layer of their own, and a short how-to. Not tried by us yet: the last step, making the picture a livery in the game makers' Unity project.
 
 ![Both engine cowls](media/cowls.jpg)
 

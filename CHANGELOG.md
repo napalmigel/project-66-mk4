@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1
+
+- **Fixed, thanks to a player's picture:** the two rear leg pods were open at the back, and you could see through them. They are closed now.
+- The two corners beside the hull are a little rounder there. The old ones left dark cracks in the paint.
+- How she flies, her weapons and her loadouts stay the same. Liveries painted for 0.3.0 still fit, apart from the ends of the two pods, a narrow strip on the gun pod and a few small marks.
+- In multiplayer everybody needs this version, as before.
+
 ## 0.3.0
 
 - **The wings turn.** They pitch on their round roots, up to 15 degrees up and 5 down. Rockets and gun pods go on pointing ahead while the nose hangs down at speed, and with a target chosen the wings aim them in height as far as those degrees reach. The aiming cross follows. In multiplayer only the host has the aiming at a target, everybody else the pointing ahead. How she flies has not changed.
